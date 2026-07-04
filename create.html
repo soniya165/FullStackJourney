@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LOGIN PAGE- Login & Create User</title>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    href="https://fonts.googleapis.com/icon?family=Material+Icons"
+    rel="stylesheet"
+  />
+  <style>
+    /* Reset & base */
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: #ffffff;
+      color: #374151; /* neutral gray */
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 32px 16px;
+    }
+    main {
+      width: 100%;
+      max-width: 400px;
+    }
+    h1 {
+      font-weight: 700;
+      font-size: 2.5rem;
+      margin-bottom: 24px;
+      color: #111827;
+      text-align: center;
+      user-select: none;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+      padding: 32px 32px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 1rem;
+      color: #4b5563;
+      user-select: none;
+    }
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 12px 12px 40px;
+      border-radius: 8px;
+      border: 1.5px solid #d1d5db;
+      font-size: 1rem;
+      transition: border-color 0.25s ease;
+      color: #111827;
+      outline-offset: 2px;
+    }
+    input[type="text"]:focus,
+    input[type="password"]:focus {
+      border-color: #059669;
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.3);
+    }
+    /* Icon inside input */
+    .input-container {
+      position: relative;
+      width: 100%;
+    }
+    .input-container .material-icons {
+      position: absolute;
+      top: 50%;
+      left: 12px;
+      transform: translateY(-50%);
+      color: #6b7280;
+      user-select: none;
+      pointer-events: none;
+    }
+    button[type="submit"] {
+      width: 100%;
+      padding: 14px;
+      background: #059669;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #ffffff;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      user-select: none;
+    }
+    button[type="submit"]:hover:not(:disabled) {
+      background: #047857;
+    }
+    button[type="submit"]:disabled {
+      background: #a7f3d0;
+      cursor: not-allowed;
+    }
+    /* Links below form */
+    .form-footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: #059669;
+      user-select: none;
+    }
+    .form-footer button {
+      background: none;
+      border: none;
+      color: #059669;
+      cursor: pointer;
+      font-weight: 600;
+      padding: 0;
+      font-family: inherit;
+      text-decoration: underline;
+      transition: color 0.3s ease;
+    }
+    .form-footer button:hover {
+      color: #047857;
+    }
+    /* Create User Form */
+    #createUserForm {
+      display: none;
+    }
+    /* Password constraints */
+    .password-constraints {
+      font-size: 0.85rem;
+      color: #6b7280;
+      margin-top: -8px;
+      margin-bottom: 8px;
+      user-select: none;
+      line-height: 1.3;
+    }
+    .password-constraints li {
+      margin-bottom: 4px;
+      list-style-type: disc;
+      margin-left: 20px;
+    }
+    .password-constraints li.valid {
+      color: #059669;
+      font-weight: 600;
+    }
+    .password-constraints li.invalid {
+      color: #ef4444;
+      font-weight: 600;
+    }
+    /* Popup overlay */
+    .popup-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.35);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .popup {
+      background: #ffffff;
+      padding: 32px 32px 24px;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 360px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+      text-align: center;
+    }
+    .popup h2 {
+      font-size: 1.8rem;
+      margin-bottom: 16px;
+      color: #059669;
+      user-select: none;
+    }
+    .popup button {
+      padding: 12px 32px;
+      background: #059669;
+      border: none;
+      border-radius: 12px;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      user-select: none;
+    }
+    .popup button:hover {
+      background: #047857;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Fitness Tracker</h1>
+
+    <!-- Login Form -->
+    <form id="loginForm" class="card" aria-label="Login form" novalidate>
+      <div class="input-container">
+        <label for="loginUsername">Username</label>
+        <span class="material-icons" aria-hidden="true">person</span>
+        <input
+          id="loginUsername"
+          type="text"
+          name="username"
+          placeholder="Enter username"
+          autocomplete="username"
+          required
+          aria-required="true"
+          minlength="3"
+        />
+      </div>
+
+      <div class="input-container">
+        <label for="loginPassword">Password</label>
+        <span class="material-icons" aria-hidden="true">lock</span>
+        <input
+          id="loginPassword"
+          type="password"
+          name="password"
+          placeholder="Enter password"
+          autocomplete="current-password"
+          required
+          aria-required="true"
+          minlength="6"
+        />
+      </div>
+
+      <button type="submit" aria-label="Login">Submit</button>
+
+      <div class="form-footer">
+        <button type="button" id="showCreateUser" aria-controls="createUserForm">
+          Create User
+        </button>
+        <button type="button" id="forgotPassword" aria-label="Forgot Password">
+          Forgot Password?
+        </button>
+      </div>
+    </form>
+
+    <!-- Create User Form -->
+    <form
+      id="createUserForm"
+      class="card"
+      aria-label="Create user form"
+      novalidate
+    >
+      <div class="input-container">
+        <label for="newUsername">Enter Name</label>
+        <span class="material-icons" aria-hidden="true">person_add</span>
+        <input
+          id="newUsername"
+          type="text"
+          name="newUsername"
+          placeholder="Choose your username"
+          required
+          aria-required="true"
+          minlength="3"
+        />
+      </div>
+
+      <div class="input-container">
+        <label for="newPassword">Enter Password</label>
+        <span class="material-icons" aria-hidden="true">lock</span>
+        <input
+          id="newPassword"
+          type="password"
+          name="newPassword"
+          placeholder="Enter password"
+          required
+          aria-required="true"
+          minlength="8"
+          aria-describedby="passwordHelp"
+          autocomplete="new-password"
+        />
+      </div>
+
+      <ul id="passwordHelp" class="password-constraints" aria-live="polite">
+        <li id="lengthReq" class="invalid">
+          At least 8 characters
+        </li>
+        <li id="upperReq" class="invalid">
+          At least one uppercase letter
+        </li>
+        <li id="lowerReq" class="invalid">
+          At least one lowercase letter
+        </li>
+        <li id="digitReq" class="invalid">
+          At least one digit
+        </li>
+        <li id="specialReq" class="invalid">
+          At least one special character (!@#$%^&*)
+        </li>
+      </ul>
+
+      <div class="input-container">
+        <label for="confirmPassword">Confirm Password</label>
+        <span class="material-icons" aria-hidden="true">lock</span>
+        <input
+          id="confirmPassword"
+          type="password"
+          name="confirmPassword"
+          placeholder="Confirm your password"
+          required
+          aria-required="true"
+          minlength="8"
+          autocomplete="new-password"
+        />
+      </div>
+
+      <button type="submit" id="createUserSubmit" disabled aria-label="Create user submit">
+        Submit
+      </button>
+
+      <div class="form-footer" style="justify-content: center;">
+        <button type="button" id="backToLogin" aria-controls="loginForm">
+          Back to Login
+        </button>
+      </div>
+    </form>
+  </main>
+
+  <!-- Popup for user created -->
+  <div class="popup-overlay" id="userCreatedPopup" role="dialog" aria-modal="true" aria-labelledby="popupTitle" tabindex="-1">
+    <div class="popup">
+      <h2 id="popupTitle">User Created Successfully</h2>
+      <p>Your account has been created. You can now log in with your credentials.</p>
+      <button id="popupCloseBtn" aria-label="Close user created popup">Back to Login</button>
+    </div>
+  </div>
+
+  <script>
+    // Form and UI element refs
+    const loginForm = document.getElementById('loginForm');
+    const createUserForm = document.getElementById('createUserForm');
+    const showCreateUserBtn = document.getElementById('showCreateUser');
+    const backToLoginBtn = document.getElementById('backToLogin');
+    const forgotPasswordBtn = document.getElementById('forgotPassword');
+
+    const newPasswordInput = document.getElementById('newPassword');
+    const confirmPasswordInput = document.getElementById('confirmPassword');
+    const createUserSubmitBtn = document.getElementById('createUserSubmit');
+
+    const passwordConstraints = {
+      length: document.getElementById('lengthReq'),
+      upper: document.getElementById('upperReq'),
+      lower: document.getElementById('lowerReq'),
+      digit: document.getElementById('digitReq'),
+      special: document.getElementById('specialReq'),
+    };
+
+    // Popup refs
+    const userCreatedPopup = document.getElementById('userCreatedPopup');
+    const popupCloseBtn = document.getElementById('popupCloseBtn');
+
+    // Utility regex for password rules
+    const regexRules = {
+      length: /.{8,}/,
+      upper: /[A-Z]/,
+      lower: /[a-z]/,
+      digit: /\d/,
+      special: /[!@#$%^&*]/,
+    };
+
+    // Show create user form
+    showCreateUserBtn.addEventListener('click', () => {
+      loginForm.style.display = 'none';
+      createUserForm.style.display = 'flex';
+      clearCreateUserForm();
+      newPasswordInput.focus();
+    });
+
+    // Back to login form
+    backToLoginBtn.addEventListener('click', () => {
+      createUserForm.style.display = 'none';
+      loginForm.style.display = 'flex';
+      clearCreateUserForm();
+      document.getElementById('loginUsername').focus();
+    });
+
+    // Forgot password alert
+    forgotPasswordBtn.addEventListener('click', () => {
+      alert(
+        'To reset your password, please contact support or use the app\'s official password reset feature (not implemented here).'
+      );
+    });
+
+    // Password validation & constraints updates
+    function validatePassword() {
+      const val = newPasswordInput.value;
+
+      let isValid = true;
+
+      for (const [key, element] of Object.entries(passwordConstraints)) {
+        if (regexRules[key].test(val)) {
+          element.classList.remove('invalid');
+          element.classList.add('valid');
+        } else {
+          element.classList.remove('valid');
+          element.classList.add('invalid');
+          isValid = false;
+        }
+      }
+
+      // Confirm password matches
+      const confirmVal = confirmPasswordInput.value;
+      const passwordsMatch = val === confirmVal && val.length > 0;
+
+      // Enable submit only if password valid and confirmed
+      createUserSubmitBtn.disabled = !(isValid && passwordsMatch);
+    }
+
+    // Confirm password validation check
+    function validateConfirmPassword() {
+      validatePassword();
+    }
+
+    // Event listeners for password inputs
+    newPasswordInput.addEventListener('input', validatePassword);
+    confirmPasswordInput.addEventListener('input', validateConfirmPassword);
+
+    function clearCreateUserForm() {
+      createUserForm.reset();
+      createUserSubmitBtn.disabled = true;
+      for (const el of Object.values(passwordConstraints)) {
+        el.classList.remove('valid');
+        el.classList.add('invalid');
+      }
+    }
+
+    // Handle create user submit demo
+    createUserForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      // Simple simulated "creation" and show popup
+      userCreatedPopup.style.display = 'flex';
+      userCreatedPopup.focus();
+      createUserForm.style.display = 'none';
+    });
+
+    // Close popup and go to login
+    popupCloseBtn.addEventListener('click', () => {
+      userCreatedPopup.style.display = 'none';
+      loginForm.style.display = 'flex';
+      clearCreateUserForm();
+      document.getElementById('loginUsername').focus();
+    });
+
+    // Handle login form submit (for demo)
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      alert('Login is not implemented. This is a demo page.');
+      document.getElementById('loginPassword').value = '';
+      document.getElementById('loginPassword').focus();
+    });
+
+    // Initially focus login username
+    window.onload = () => {
+      document.getElementById('loginUsername').focus();
+    };
+  </script>
+</body>
+</html>
+
